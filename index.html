@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ملعبنا</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi2YXZhNi52KjZhtinIiwic2hvcnRfbmFtZSI6ItmF2YTYudio2YbYpyIsInN0YXJ0X3VybCI6Ii4vIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBhMmYyMiIsInRoZW1lX2NvbG9yIjoiIzBhMmYyMiJ9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch-dark:#07271c;
+    --pitch:#0d3d29;
+    --pitch-light:#145c3d;
+    --gold:#e8b84b;
+    --gold-soft:#f4d47f;
+    --paper:#f6f3ea;
+    --ink:#0b1a13;
+    --danger:#e0554b;
+    --line:rgba(246,243,234,.14);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Tajawal',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(232,184,75,.10), transparent 60%),
+      repeating-linear-gradient(0deg, var(--pitch) 0 44px, var(--pitch-light) 44px 88px);
+    color:var(--paper);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  #app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;}
+
+  /* ---------- Splash ---------- */
+  #splash{
+    position:fixed;inset:0;z-index:50;
+    background:radial-gradient(900px 500px at 50% 20%, var(--pitch-light), var(--pitch-dark) 70%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    transition:opacity .5s ease, visibility .5s ease;
+  }
+  #splash.hide{opacity:0;visibility:hidden;pointer-events:none;}
+  .logo-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .logo-ring{
+    width:118px;height:118px;border-radius:50%;
+    background:conic-gradient(from 180deg, var(--gold), var(--gold-soft), var(--gold));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 6px rgba(232,184,75,.15), 0 20px 40px rgba(0,0,0,.4);
+    animation:spin-in .9s ease-out;
+  }
+  @keyframes spin-in{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:rotate(0) scale(1);opacity:1}}
+  .logo-ring svg{width:74px;height:74px;}
+  .wordmark{font-weight:900;font-size:34px;letter-spacing:1px;color:var(--paper);}
+  .wordmark span{color:var(--gold);}
+  .tagline{color:var(--gold-soft);font-size:13px;letter-spacing:3px;opacity:.85;}
+  .enter-btn{
+    margin-top:10px;padding:12px 40px;border-radius:30px;border:none;
+    background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+    color:var(--pitch-dark);font-weight:900;font-size:15px;cursor:pointer;
+    box-shadow:0 8px 20px rgba(232,184,75,.35);
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(7,39,28,.92);backdrop-filter:blur(6px);
+    padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;}
+  .brand svg{width:26px;height:26px;}
+  .brand span{color:var(--gold);}
+  .free-pill{font-size:10px;background:var(--gold);color:var(--pitch-dark);padding:3px 9px;border-radius:20px;font-weight:900;}
+
+  main{flex:1;padding:14px 14px 90px;}
+  section{display:none;animation:fade .35s ease;}
+  section.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  h2.tab-title{font-size:15px;color:var(--gold-soft);letter-spacing:2px;margin:2px 4px 12px;font-weight:700;}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:linear-gradient(180deg, rgba(246,243,234,.06), rgba(246,243,234,.03));
+    border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;
+  }
+  .match-league{font-size:11px;color:var(--gold-soft);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .match-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .team{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0;}
+  .team-badge{width:38px;height:38px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.08);}
+  .team-name{font-size:12.5px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;}
+  .vs-box{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;}
+  .vs-score{font-weight:900;font-size:19px;color:var(--gold);}
+  .vs-time{font-size:11px;color:rgba(246,243,234,.7);}
+  .status-live{color:var(--danger);font-weight:900;font-size:10.5px;}
+  .empty-msg{text-align:center;padding:30px 10px;color:rgba(246,243,234,.6);font-size:13.5px;line-height:1.9;}
+  .refresh-btn{display:block;margin:6px auto 4px;background:none;border:1px solid var(--line);color:var(--gold-soft);padding:8px 18px;border-radius:20px;font-size:12.5px;cursor:pointer;}
+
+  /* News */
+  .news-card{display:flex;gap:10px;align-items:flex-start;}
+  .news-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:6px;flex:none;}
+  .news-title{font-weight:700;font-size:13.5px;margin-bottom:4px;line-height:1.6;}
+  .news-src{font-size:11px;color:rgba(246,243,234,.55);display:flex;gap:8px;align-items:center;}
+  a.news-link{color:inherit;text-decoration:none;}
+  .news-tag{font-size:9.5px;padding:2px 8px;border-radius:10px;font-weight:900;}
+  .news-tag.محلي{background:rgba(232,184,75,.18);color:var(--gold-soft);}
+  .news-tag.عالمي{background:rgba(224,85,75,.18);color:#f0a49d;}
+  .news-filter-btn{background:rgba(255,255,255,.06);border:1px solid var(--line);color:rgba(246,243,234,.7);
+    padding:6px 16px;border-radius:20px;font-size:12px;font-family:inherit;cursor:pointer;}
+  .news-filter-btn.active{background:var(--gold);color:var(--pitch-dark);border-color:var(--gold);font-weight:900;}
+
+  /* Predictions */
+  .pred-bar-wrap{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0 6px;background:rgba(255,255,255,.08);}
+  .pred-bar{height:100%;}
+  .pred-legend{display:flex;justify-content:space-between;font-size:11px;color:rgba(246,243,234,.75);}
+  .pred-note{font-size:10.5px;color:rgba(246,243,234,.45);margin-top:6px;}
+
+  /* Chat */
+  #chatBox{display:flex;flex-direction:column;gap:10px;height:calc(100vh - 260px);overflow-y:auto;padding:4px 2px 10px;}
+  .msg{max-width:82%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.7;}
+  .msg.user{align-self:flex-end;background:var(--gold);color:var(--pitch-dark);border-bottom-left-radius:4px;font-weight:700;}
+  .msg.bot{align-self:flex-start;background:rgba(255,255,255,.08);border:1px solid var(--line);border-bottom-right-radius:4px;}
+  .chat-input-row{position:fixed;bottom:64px;left:0;right:0;max-width:480px;margin:0 auto;padding:8px 12px;background:rgba(7,39,28,.95);backdrop-filter:blur(6px);display:flex;gap:8px;border-top:1px solid var(--line);}
+  .chat-input-row input{flex:1;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--paper);padding:10px 14px;font-family:inherit;font-size:13.5px;}
+  .chat-input-row button{background:var(--gold);border:none;color:var(--pitch-dark);width:40px;height:40px;border-radius:50%;font-weight:900;cursor:pointer;}
+  .key-note{font-size:11px;color:rgba(246,243,234,.55);text-align:center;padding:6px 20px;}
+  .key-note a{color:var(--gold-soft);}
+
+  /* Comments */
+  .comment-form{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+  .comment-form input, .comment-form textarea{
+    background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--paper);
+    padding:10px 12px;font-family:inherit;font-size:13px;resize:none;
+  }
+  .comment-form button{background:linear-gradient(180deg,var(--gold-soft),var(--gold));border:none;color:var(--pitch-dark);
+    padding:10px;border-radius:10px;font-weight:900;cursor:pointer;font-size:13px;}
+  .comment{border-bottom:1px solid var(--line);padding:10px 2px;}
+  .comment-head{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;color:var(--gold-soft);font-weight:700;}
+  .comment-body{font-size:13px;line-height:1.7;}
+
+  /* Ad banner */
+  .ad-banner{
+    border:1px dashed rgba(232,184,75,.4); border-radius:12px; padding:10px 12px; text-align:center;
+    font-size:11px; color:rgba(246,243,234,.55); margin-bottom:14px;
+  }
+
+  /* Bottom nav */
+  nav.bottom{
+    position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;
+    background:rgba(7,39,28,.97);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:8px 4px 10px;z-index:30;
+  }
+  .nav-btn{background:none;border:none;color:rgba(246,243,234,.55);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-family:inherit;cursor:pointer;padding:4px 6px;}
+  .nav-btn svg{width:20px;height:20px;}
+  .nav-btn.active{color:var(--gold);}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <div class="logo-wrap">
+      <div class="logo-ring">
+        <svg viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="46" stroke="#07271c" stroke-width="4"/>
+          <polygon points="50,28 63,38 58,54 42,54 37,38" fill="#07271c"/>
+          <path d="M50 4 L50 28 M4 50 L26 50 M74 50 L96 50" stroke="#07271c" stroke-width="4"/>
+        </svg>
+      </div>
+      <div class="wordmark">مل<span>عب</span>نا</div>
+      <div class="tagline">كل المباريات في مكان واحد</div>
+    </div>
+    <button class="enter-btn" onclick="document.getElementById('splash').classList.add('hide')">دخول للملعب ⚽</button>
+  </div>
+
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="46" stroke="#e8b84b" stroke-width="6"/><polygon points="50,28 63,38 58,54 42,54 37,38" fill="#e8b84b"/></svg>
+      مل<span>عب</span>نا
+    </div>
+    <div class="free-pill">مجاني بالكامل</div>
+  </header>
+
+  <main>
+
+    <!-- MATCHES -->
+    <section id="tab-matches" class="active">
+      <h2 class="tab-title">مباريات اليوم <span style="color:rgba(246,243,234,.5);font-size:11px;">(المواعيد بتوقيت القاهرة 🇪🇬)</span></h2>
+      <div class="ad-banner">مساحة إعلانية — مصدر دخل التطبيق (اضبطها من AdSense/AdMob)</div>
+      <div id="matchesList"><div class="empty-msg">جاري تحميل مباريات اليوم…</div></div>
+      <button class="refresh-btn" onclick="loadMatches()">تحديث ↻</button>
+      <div id="sportsdbKeyBox" class="key-note" style="display:none;">
+        عشان تشوف كل الدوريات صح، حط مفتاحك الشخصي المجاني من
+        <a href="https://www.thesportsdb.com/free_sports_api" target="_blank">thesportsdb.com</a>:
+        <br>
+        <input id="sportsdbKeyInput" placeholder="مفتاحك هنا" style="width:70%;margin-top:6px;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;">
+        <button onclick="saveSportsKey()" style="padding:6px 10px;border-radius:8px;border:none;background:#e8b84b;color:#07271c;font-weight:900;">حفظ</button>
+      </div>
+    </section>
+
+    <!-- NEWS -->
+    <section id="tab-news">
+      <h2 class="tab-title">آخر الأخبار</h2>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="news-filter-btn active" data-f="all" onclick="filterNews('all')">الكل</button>
+        <button class="news-filter-btn" data-f="محلي" onclick="filterNews('محلي')">محلي</button>
+        <button class="news-filter-btn" data-f="عالمي" onclick="filterNews('عالمي')">عالمي</button>
+      </div>
+      <div id="newsList"><div class="empty-msg">جاري تحميل آخر الأخبار…</div></div>
+      <p class="key-note">الأخبار بتتسحب لايف من مصادر رياضية محلية وعالمية عن طريق خدمة RSS مجانية.</p>
+    </section>
+
+    <!-- PREDICTIONS -->
+    <section id="tab-predictions">
+      <h2 class="tab-title">توقعات مباريات اليوم</h2>
+      <div id="predList"><div class="empty-msg">هنجهز التوقعات بعد ما مباريات اليوم تتحمل من تبويب المباريات.</div></div>
+    </section>
+
+    <!-- CHAT -->
+    <section id="tab-chat">
+      <h2 class="tab-title">اسأل مساعد ملعبنا</h2>
+      <div id="chatBox"></div>
+    </section>
+
+    <!-- COMMENTS -->
+    <section id="tab-comments">
+      <h2 class="tab-title">آراء الجمهور</h2>
+      <div class="comment-form">
+        <input id="commentName" placeholder="اسمك">
+        <textarea id="commentText" rows="3" placeholder="اكتب رأيك في مباريات اليوم..."></textarea>
+        <button onclick="addComment()">نشر التعليق</button>
+      </div>
+      <div id="commentsList"></div>
+      <p class="key-note">التعليقات دلوقتي محفوظة على جهازك فقط للتجربة. عشان كل المستخدمين يشوفوا بعض، لازم تربط قاعدة بيانات مجانية زي Firebase — اشرحلك تحت.</p>
+    </section>
+
+  </main>
+
+  <div class="chat-input-row" id="chatInputRow" style="display:none;">
+    <input id="chatInput" placeholder="اكتب سؤالك عن الكورة..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()">➤</button>
+  </div>
+
+  <nav class="bottom">
+    <button class="nav-btn active" data-tab="matches" onclick="switchTab('matches')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+      مباريات
+    </button>
+    <button class="nav-btn" data-tab="news" onclick="switchTab('news')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+      أخبار
+    </button>
+    <button class="nav-btn" data-tab="predictions" onclick="switchTab('predictions')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg>
+      توقعات
+    </button>
+    <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.4A8.5 8.5 0 013 11.5 8.5 8.5 0 0112.5 3 8.4 8.4 0 0121 11.5z"/></svg>
+      شات ذكي
+    </button>
+    <button class="nav-btn" data-tab="comments" onclick="switchTab('comments')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20l1.6-4.8A8 8 0 1112 20a7.9 7.9 0 01-4.8-1.6L3 20z"/></svg>
+      تعليقات
+    </button>
+  </nav>
+
+</div>
+
+<script>
+/* ---------------- Tabs ---------------- */
+function switchTab(name){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  document.getElementById('chatInputRow').style.display = (name==='chat') ? 'flex' : 'none';
+}
+
+/* ---------------- Time helpers (Egypt timezone) ---------------- */
+function egyptTime(dateStr, timeStr){
+  if(!dateStr || !timeStr) return '--:--';
+  try{
+    const d = new Date(`${dateStr}T${timeStr}Z`); // TheSportsDB times are UTC
+    return d.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit', hour12:true, timeZone:'Africa/Cairo'});
+  }catch(e){ return timeStr.slice(0,5); }
+}
+function egyptTimeFromDate(dateObj){
+  try{
+    return dateObj.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit', hour12:true, timeZone:'Africa/Cairo'});
+  }catch(e){ return ''; }
+}
+function egyptDayLabel(dateObj){
+  const now = new Date();
+  const todayEg = now.toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+  const dEg = dateObj.toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+  if(dEg === todayEg) return 'النهارده';
+  const y = new Date(now.getTime()-86400000).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+  if(dEg === y) return 'إمبارح';
+  return dateObj.toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo', day:'2-digit', month:'2-digit'});
+}
+
+/* ---------------- Matches (TheSportsDB free API) ---------------- */
+let todaysMatches = [];
+function saveSportsKey(){
+  const v = document.getElementById('sportsdbKeyInput').value.trim();
+  if(v){ localStorage.setItem('mal3abna_sportsdb_key', v); loadMatches(); }
+}
+async function loadMatches(){
+  const list = document.getElementById('matchesList');
+  list.innerHTML = '<div class="empty-msg">جاري تحميل مباريات اليوم…</div>';
+
+  // 1) الأول بيحاول ياخد البيانات من data/matches.json (بتتحدث أوتوماتيك كل يوم)
+  try{
+    const staticRes = await fetch('data/matches.json', {cache:'no-store'});
+    if(staticRes.ok){
+      const staticData = await staticRes.json();
+      if(staticData.matches && staticData.matches.length){
+        todaysMatches = staticData.matches;
+        document.getElementById('sportsdbKeyBox').style.display = 'none';
+        renderMatchesList(list);
+        renderPredictions();
+        return;
+      }
+    }
+  }catch(e){ /* الملف مش موجود لسه - هنكمل على الـ API المباشر تحت */ }
+
+  // 2) لو الملف مش موجود (يعني لسه مربوطش GitHub Actions)، رجوع للـ API المباشر
+  const today = new Date().toLocaleDateString('en-CA', {timeZone:'Africa/Cairo'}); // YYYY-MM-DD بتوقيت مصر
+  const key = localStorage.getItem('mal3abna_sportsdb_key') || '3'; // 3 = مفتاح تجريبي محدود الدوريات
+  try{
+    const res = await fetch(`https://www.thesportsdb.com/api/v1/json/${key}/eventsday.php?d=${today}&s=Soccer`);
+    if(!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    todaysMatches = data.events || [];
+    if(!todaysMatches.length){
+      const usingTestKey = key === '3';
+      list.innerHTML = `<div class="empty-msg">
+        ${usingTestKey
+          ? 'المفتاح المجاني التجريبي بيغطي دوريات قليلة بس. اربط قاعدة البيانات اليومية (شرح تحت) عشان تشوف كل الدوريات زي يلا كورة ⚽'
+          : 'فعلاً مفيش مباريات مسجلة للنهارده في الدوريات المتاحة. جرب تحدّث بعد شوية.'}
+      </div>`;
+      document.getElementById('sportsdbKeyBox').style.display = usingTestKey ? 'block' : 'none';
+      renderPredictions();
+      return;
+    }
+    document.getElementById('sportsdbKeyBox').style.display = 'none';
+    renderMatchesList(list);
+    renderPredictions();
+  }catch(e){
+    list.innerHTML = '<div class="empty-msg">مش قادر أوصل للنتائج دلوقتي. تأكد من الإنترنت وجرب تحدّث ⚽</div>';
+  }
+}
+
+function renderMatchesList(list){
+  list.innerHTML = todaysMatches.map(m=>`
+      <div class="card">
+        <div class="match-league">🏆 ${m.strLeague || 'دوري'}</div>
+        <div class="match-row">
+          <div class="team">
+            <img class="team-badge" src="${m.strHomeTeamBadge || ''}" onerror="this.style.visibility='hidden'">
+            <div class="team-name">${m.strHomeTeam}</div>
+          </div>
+          <div class="vs-box">
+            ${m.intHomeScore!=null ? `<div class="vs-score">${m.intHomeScore} - ${m.intAwayScore}</div>` : `<div class="vs-time">${egyptTime(m.dateEvent, m.strTime)}</div>`}
+            ${m.strStatus==='1H'||m.strStatus==='2H' ? '<div class="status-live">🔴 جارية الآن</div>' : ''}
+          </div>
+          <div class="team">
+            <img class="team-badge" src="${m.strAwayTeamBadge || ''}" onerror="this.style.visibility='hidden'">
+            <div class="team-name">${m.strAwayTeam}</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+}
+
+
+/* ---------------- Predictions (simple demo heuristic) ---------------- */
+function seedFromName(a,b){
+  let s=0; for(const c of (a+b)) s += c.charCodeAt(0);
+  return s;
+}
+function renderPredictions(){
+  const box = document.getElementById('predList');
+  if(!todaysMatches.length){ box.innerHTML = '<div class="empty-msg">اختار مباريات اليوم الأول عشان تظهر التوقعات هنا.</div>'; return; }
+  box.innerHTML = todaysMatches.slice(0,10).map(m=>{
+    const seed = seedFromName(m.strHomeTeam, m.strAwayTeam);
+    let home = 30 + (seed % 40);
+    let draw = Math.max(10, 30 - (seed % 15));
+    let away = 100 - home - draw;
+    if(away < 10){ away = 10; home = 100 - draw - away; }
+    return `
+      <div class="card">
+        <div class="match-league">${m.strHomeTeam} ضد ${m.strAwayTeam}</div>
+        <div class="pred-bar-wrap">
+          <div class="pred-bar" style="width:${home}%;background:#e8b84b"></div>
+          <div class="pred-bar" style="width:${draw}%;background:rgba(255,255,255,.3)"></div>
+          <div class="pred-bar" style="width:${away}%;background:#e0554b"></div>
+        </div>
+        <div class="pred-legend">
+          <span>فوز ${m.strHomeTeam} ${home}%</span><span>تعادل ${draw}%</span><span>فوز ${m.strAwayTeam} ${away}%</span>
+        </div>
+        <div class="pred-note">توقع تقديري للترفيه فقط، مش نصيحة رهان.</div>
+      </div>`;
+  }).join('');
+}
+
+/* ---------------- News: live RSS feeds (local + global), free via rss2json ---------------- */
+let allNewsItems = [];
+const NEWS_FEEDS = [
+  {url:'https://www.yallakora.com/rss/allnews.xml', tag:'محلي', fallbackSrc:'يلا كورة'},
+  {url:'https://feeds.bbci.co.uk/arabic/sport/rss.xml', tag:'محلي', fallbackSrc:'BBC عربي رياضة'},
+  {url:'https://www.espn.com/espn/rss/soccer/news', tag:'عالمي', fallbackSrc:'ESPN Soccer'},
+  {url:'https://feeds.bbci.co.uk/sport/football/rss.xml', tag:'عالمي', fallbackSrc:'BBC Sport'},
+];
+const STATIC_NEWS_FALLBACK = [
+  {t:'أخبار كرة القدم العالمية', s:'BBC Sport', u:'https://www.bbc.com/sport/football', tag:'عالمي'},
+  {t:'أخبار الدوريات والانتقالات', s:'Goal.com', u:'https://www.goal.com/ar', tag:'عالمي'},
+  {t:'نتائج وترتيب الدوريات المحلية', s:'Kooora', u:'https://www.kooora.com', tag:'محلي'},
+  {t:'أخبار المنتخبات العربية', s:'Yalla Kora', u:'https://www.yallakora.com', tag:'محلي'},
+];
+async function renderNews(){
+  const listEl = document.getElementById('newsList');
+
+  // 1) الأول data/news.json (بيتحدث أوتوماتيك كل يوم)
+  try{
+    const staticRes = await fetch('data/news.json', {cache:'no-store'});
+    if(staticRes.ok){
+      const staticData = await staticRes.json();
+      if(staticData.items && staticData.items.length){
+        allNewsItems = staticData.items.map(it=>({...it, date: it.date ? new Date(it.date) : null}));
+        filterNews(currentNewsFilter);
+        return;
+      }
+    }
+  }catch(e){ /* الملف مش موجود لسه - هنكمل تحت */ }
+
+  // 2) لو الملف مش موجود، سحب مباشر من الـ RSS من المتصفح
+  const results = await Promise.allSettled(NEWS_FEEDS.map(f =>
+    fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(f.url)}`)
+      .then(r=>r.json())
+      .then(data => (data.items||[]).slice(0,8).map(it=>({
+        title: it.title,
+        link: it.link,
+        src: (data.feed && data.feed.title) || f.fallbackSrc,
+        tag: f.tag,
+        date: it.pubDate ? new Date(it.pubDate.replace(' ', 'T')+'Z') : new Date()
+      })))
+  ));
+  let items = [];
+  results.forEach(r => { if(r.status==='fulfilled') items = items.concat(r.value); });
+
+  if(!items.length){
+    // fallback: curated static links if all live feeds failed (e.g. no internet)
+    allNewsItems = STATIC_NEWS_FALLBACK.map(n=>({title:n.t, link:n.u, src:n.s, tag:n.tag, date:null}));
+  } else {
+    items.sort((a,b)=> b.date - a.date);
+    allNewsItems = items.slice(0, 18);
+  }
+  filterNews(currentNewsFilter);
+}
+let currentNewsFilter = 'all';
+function filterNews(f){
+  currentNewsFilter = f;
+  document.querySelectorAll('.news-filter-btn').forEach(b=>b.classList.toggle('active', b.dataset.f===f));
+  const items = f==='all' ? allNewsItems : allNewsItems.filter(i=>i.tag===f);
+  const listEl = document.getElementById('newsList');
+  if(!items.length){ listEl.innerHTML = '<div class="empty-msg">مفيش أخبار في القسم ده دلوقتي.</div>'; return; }
+  listEl.innerHTML = items.map(n=>`
+    <a class="news-link" href="${n.link}" target="_blank" rel="noopener">
+      <div class="card news-card">
+        <div class="news-dot"></div>
+        <div style="flex:1;">
+          <div class="news-title">${n.title}</div>
+          <div class="news-src">
+            <span class="news-tag ${n.tag}">${n.tag}</span>
+            <span>${n.src}${n.date ? ' · ' + egyptTimeFromDate(n.date) : ''}</span>
+          </div>
+        </div>
+      </div>
+    </a>`).join('');
+}
+
+/* ---------------- AI Chat (uses the visitor's own API key) ---------------- */
+function addMsg(text, who){
+  const box = document.getElementById('chatBox');
+  const el = document.createElement('div');
+  el.className = 'msg '+who;
+  el.textContent = text;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+function initChat(){
+  const box = document.getElementById('chatBox');
+  if(box.dataset.init) return;
+  box.dataset.init = '1';
+  addMsg('أهلاً بيك في مساعد ملعبنا الذكي ⚽ اسألني عن أي حاجة في الكورة.', 'bot');
+  const note = document.createElement('div');
+  note.className = 'key-note';
+  note.innerHTML = 'المساعد بيحتاج مفتاح Claude API بتاعك (مجاني للتجربة من console.anthropic.com). هيتخزن على جهازك بس. <br><input id="apiKeyInput" placeholder="الصق المفتاح هنا" style="width:80%;margin-top:6px;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;"> <button onclick="saveKey()" style="padding:6px 10px;border-radius:8px;border:none;background:#e8b84b;color:#07271c;font-weight:900;">حفظ</button>';
+  box.parentElement.insertBefore(note, box.nextSibling);
+}
+function saveKey(){
+  const v = document.getElementById('apiKeyInput').value.trim();
+  if(v){ localStorage.setItem('mal3abna_api_key', v); addMsg('تم حفظ المفتاح، اسأل دلوقتي!', 'bot'); }
+}
+async function sendChat(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  addMsg(text, 'user');
+  input.value = '';
+  const key = localStorage.getItem('mal3abna_api_key');
+  if(!key){ addMsg('محتاج تحفظ مفتاح API الأول من فوق ⬆️', 'bot'); return; }
+  addMsg('...جاري الكتابة', 'bot');
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:400,
+        system:'انت مساعد رياضي متخصص في كرة القدم اسمه مساعد ملعبنا. جاوب بالعربي بإيجاز وود.',
+        messages:[{role:'user', content:text}]
+      })
+    });
+    const data = await res.json();
+    document.getElementById('chatBox').lastChild.remove();
+    addMsg(data?.content?.[0]?.text || 'معلش، حصل خطأ في الرد.', 'bot');
+  }catch(e){
+    document.getElementById('chatBox').lastChild.remove();
+    addMsg('في مشكلة في الاتصال، جرب تاني.', 'bot');
+  }
+}
+
+/* ---------------- Comments (localStorage demo) ---------------- */
+function loadComments(){
+  const data = JSON.parse(localStorage.getItem('mal3abna_comments') || '[]');
+  document.getElementById('commentsList').innerHTML = data.length ? data.map(c=>`
+    <div class="comment">
+      <div class="comment-head"><span>${c.name}</span><span>${c.time}</span></div>
+      <div class="comment-body">${c.text}</div>
+    </div>`).reverse().join('') : '<div class="empty-msg">كن أول من يعلق على مباريات اليوم!</div>';
+}
+function addComment(){
+  const name = document.getElementById('commentName').value.trim() || 'مشجع';
+  const text = document.getElementById('commentText').value.trim();
+  if(!text) return;
+  const data = JSON.parse(localStorage.getItem('mal3abna_comments') || '[]');
+  data.push({name, text, time: new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})});
+  localStorage.setItem('mal3abna_comments', JSON.stringify(data));
+  document.getElementById('commentText').value = '';
+  loadComments();
+}
+
+/* ---------------- Init ---------------- */
+loadMatches();
+renderNews();
+loadComments();
+document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{ if(b.dataset.tab==='chat') initChat(); });
+});
+</script>
+</body>
+</html>

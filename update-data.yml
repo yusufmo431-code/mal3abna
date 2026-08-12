@@ -1,0 +1,32 @@
+name: تحديث بيانات ملعبنا يوميًا
+
+on:
+  schedule:
+    - cron: '0 3 * * *'   # الساعة 5 صباحًا تقريبًا بتوقيت القاهرة (UTC+2)
+  workflow_dispatch:        # يسمحلك كمان تشغّله يدويًا من تبويب Actions وقت ما تحب
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: تشغيل سكريبت جلب البيانات
+        run: node scripts/update-data.mjs
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+
+      - name: حفظ التحديث في الريبو
+        run: |
+          git config user.name "mal3abna-bot"
+          git config user.email "bot@mal3abna.local"
+          git add data/matches.json data/news.json
+          git diff --staged --quiet || git commit -m "تحديث يومي للمباريات والأخبار"
+          git push
